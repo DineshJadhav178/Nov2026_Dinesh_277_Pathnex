@@ -1,0 +1,62 @@
+# Day 24 – DevSecOps & AIOps Interview Preparation
+
+## What I did today:
+
+**Hour 1: DevSecOps Experience and Security Tools**
+- Reviewed the responsibilities of a DevSecOps engineer.
+- Understood how security is integrated into development and deployment workflows.
+- Revised SonarQube for static code analysis.
+- Learned how Trivy scans container images and dependencies.
+- Explored Snyk for identifying vulnerable open-source packages and container images.
+- Understood secret scanning and the importance of protecting credentials.
+
+**Hour 2: Docker Container Security**
+- Learned Docker container security best practices.
+- Understood why minimal and trusted base images should be preferred.
+- Reviewed the importance of running containers as non-root users.
+- Learned about image vulnerability scanning.
+- Understood Dockerfile security, image layers, and reducing unnecessary packages.
+- Reviewed container image tagging and secure image management.
+
+**Hour 3: CI/CD Pipeline Security**
+- Learned how security scanning can be integrated into CI/CD pipelines.
+- Understood how SonarQube, Trivy, and Snyk can be used during different pipeline stages.
+- Reviewed security gates and vulnerability severity thresholds.
+- Learned how pipelines can prevent vulnerable artifacts from reaching production.
+- Understood the importance of reviewing scan results and managing false positives.
+
+**Hour 4: Introduction to AIOps and AI/ML in Operations**
+- Learned the fundamentals of AIOps.
+- Understood how AI and machine learning can support IT operations.
+- Explored how AI can help analyze application logs and identify unusual patterns.
+- Learned the role of Large Language Models in operational troubleshooting.
+- Understood how AI agents can assist with incident investigation and repetitive tasks.
+
+**Hour 5: RAG, LLM Workflows and Infrastructure Governance**
+- Learned the concept of Retrieval-Augmented Generation (RAG).
+- Understood how RAG combines an LLM with external knowledge sources.
+- Explored how AI assistants can retrieve information from runbooks and incident documentation.
+- Learned how AI-assisted coding can help with Terraform configuration.
+- Reviewed AWS Service Control Policies and their role in centralized governance.
+- Understood how security guardrails restrict unauthorized AWS actions.
+
+**Hour 6: Software Supply Chain Security and Interview Preparation**
+- Learned the purpose of a Software Bill of Materials (SBOM).
+- Understood direct and transitive dependencies.
+- Reviewed the risks of vulnerable third-party packages and zero-day vulnerabilities.
+- Learned how dependency scanning and vulnerability monitoring support supply-chain security.
+- Revised practical DevSecOps and AIOps interview scenarios.
+- Identified opportunities to apply automation and AI-assisted analysis in SRE operations.
+
+## Tomorrow's Tasks:
+
+1. Practice SonarQube, Trivy, and Snyk concepts.
+2. Create a secure Dockerfile using a minimal base image and non-root user.
+3. Scan a container image using Trivy.
+4. Understand how to add security checks to a CI/CD pipeline.
+5. Learn the difference between LLM, RAG, and AI agents.
+6. Create a simple local RAG workflow using sample runbook documentation.
+7. Review AWS Organizations and Service Control Policies.
+8. Generate an SBOM using a suitable tool.
+9. Understand direct and transitive dependencies.
+10. Prepare real-world DevSecOps and AIOps interview answers based on practical SRE scenarios.
