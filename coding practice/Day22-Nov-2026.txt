@@ -1,0 +1,446 @@
+# Day 22 – Google Cloud Platform (GCP) | Hands-on Practice
+
+## 1. Introduction to Google Cloud Platform
+
+### Objective
+Understand GCP fundamentals and learn how its services compare with AWS.
+
+Google Cloud Platform provides cloud services for:
+- Compute and virtual machines.
+- Kubernetes and container orchestration.
+- Object and block storage.
+- Managed databases.
+- Networking and security.
+- Monitoring and logging.
+- Serverless application deployment.
+
+### AWS vs GCP – Basic service comparison
+
+| AWS Service | GCP Equivalent | Purpose |
+|---|---|---|
+| AWS Organizations | Cloud Organization | Centralized organization management |
+| Organizational Units (OUs) | Folders | Grouping resources |
+| AWS Accounts | Projects | Resource and access boundaries |
+| EC2 | Compute Engine | Virtual machines |
+| EKS | GKE | Managed Kubernetes |
+| ECS/Fargate | Cloud Run (partial comparison) | Container application execution |
+| S3 | Cloud Storage | Object storage |
+| RDS | Cloud SQL | Managed relational databases |
+| IAM | Cloud IAM | Access and permissions |
+| CloudWatch | Cloud Monitoring and Logging | Monitoring and logs |
+| VPC | VPC Network | Cloud networking |
+
+**Important:** These are conceptual comparisons, not always exact one-to-one equivalents. For example, Cloud Run is a serverless container platform, while ECS on Fargate is a container orchestration option using serverless compute.
+
+---
+
+## 2. GCP Resource Hierarchy
+
+### Objective
+Understand how GCP organizes cloud resources.
+
+### GCP hierarchy
+
+```text
+Organization
+     |
+     v
+   Folders
+     |
+     v
+  Projects
+     |
+     v
+   Resources
+```
+
+### Explanation
+
+**Organization**
+- Represents the top-level organizational structure.
+- Helps centrally manage policies and access.
+- Commonly associated with a company's Google Workspace or Cloud Identity domain.
+
+**Folders**
+- Used to group projects.
+- Can represent departments, teams, or environments.
+- Example: Development, Testing, and Production.
+
+**Projects**
+- Provide a logical boundary for cloud resources.
+- Resources and enabled APIs are associated with projects.
+- Billing and IAM permissions can be managed at this level.
+
+**Resources**
+- Actual services such as Compute Engine VMs, GKE clusters, Cloud Storage buckets, and databases.
+
+### AWS comparison
+
+| AWS | GCP |
+|---|---|
+| Organization | Organization |
+| Organizational Unit | Folder |
+| AWS Account | Project |
+| AWS Resources | GCP Resources |
+
+### Practice task
+
+- Explore the GCP Console.
+- Open the project selector.
+- Understand how projects are selected.
+- Explore the resource hierarchy if an organization is available.
+- Identify where billing and IAM settings are managed.
+
+---
+
+## 3. IAM vs Organization Policies
+
+### Objective
+Understand the difference between controlling access and enforcing organizational restrictions.
+
+**Cloud IAM**
+- Determines who can access resources.
+- Assigns roles to users, groups, or service accounts.
+- Uses predefined, basic, or custom roles.
+- Follows the principle of least privilege.
+
+**Organization Policy**
+- Enforces restrictions across the organization, folders, or projects.
+- Uses constraints to control how resources can be configured.
+- Helps maintain organizational governance and security.
+
+### Example
+
+- IAM: Allows a user to create Compute Engine instances.
+- Organization Policy: Restricts the use of certain VM configurations or locations.
+
+### Interview question
+
+**What is the difference between IAM and Organization Policy in GCP?**
+
+Answer:
+
+"IAM controls who can access a resource and what actions they can perform. Organization Policies define restrictions that apply across an organization, folder, or project. IAM is mainly about permissions, while Organization Policy is used for governance and enforcing configuration rules."
+
+---
+
+## 4. Google Compute Engine – GCP Virtual Machines
+
+### Objective
+Understand how to create and manage virtual machines in GCP.
+
+Google Compute Engine is the GCP service for creating and managing virtual machines.
+
+### AWS comparison
+
+- AWS EC2 = GCP Compute Engine.
+- EC2 Instance Type = GCP Machine Type.
+- AWS Region and Availability Zone = GCP Region and Zone.
+- EC2 Boot Volume = GCP Boot Disk.
+
+### Important VM configuration options
+
+- Project.
+- Region and zone.
+- Machine family and machine type.
+- Operating system image.
+- Boot disk size and type.
+- VPC network and subnet.
+- Firewall rules.
+- SSH access.
+
+### Practical console task
+
+1. Open Google Cloud Console.
+2. Select a learning project.
+3. Navigate to Compute Engine.
+4. Open VM Instances.
+5. Select Create Instance.
+6. Review machine type and operating system options.
+7. Review networking and firewall settings.
+8. Create a VM only if billing and budget controls are in place.
+9. Connect through the SSH option in the console.
+10. Verify the VM's operating system and basic resources.
+
+### Linux commands after connecting
+
+```bash
+whoami
+hostname
+uname -a
+cat /etc/os-release
+uptime
+free -h
+df -h
+ip addr
+```
+
+### VM troubleshooting checklist
+
+If SSH connectivity fails, check:
+- VM status and zone.
+- Firewall rules.
+- Network configuration.
+- IAM permissions and SSH access configuration.
+- OS Login settings, if enabled.
+- External IP or approved private connectivity.
+- Guest OS and SSH service health.
+
+**Cost and security note:** VM creation may incur charges. Use a small eligible machine type, set a budget, and stop or delete the VM after practice. Do not open SSH to the entire internet unnecessarily.
+
+---
+
+## 5. Google Kubernetes Engine (GKE)
+
+### Objective
+Understand managed Kubernetes in GCP and compare it with AWS EKS.
+
+GKE is Google's managed Kubernetes service used to deploy, manage, and scale containerized applications.
+
+### AWS comparison
+
+| Amazon EKS | Google GKE |
+|---|---|
+| Managed Kubernetes control plane | Managed Kubernetes control plane |
+| Worker nodes | Worker nodes |
+| Managed node groups | Node pools |
+| EKS cluster | GKE cluster |
+| AWS IAM integration | Google Cloud IAM integration |
+
+### GKE operating modes
+
+**1. Autopilot Mode**
+- Google manages more of the underlying cluster infrastructure.
+- Reduces the amount of node-management work.
+- Users mainly focus on deploying and operating workloads.
+- Resource and workload configuration must follow Autopilot requirements.
+
+**2. Standard Mode**
+- Provides more control over cluster infrastructure.
+- Allows greater control over node pools and node configuration.
+- Suitable when specific infrastructure-level customization is required.
+- Requires more responsibility for node management.
+
+### Important GKE components
+
+- Cluster.
+- Control plane.
+- Node pools.
+- Worker nodes.
+- Pods.
+- Deployments.
+- Services.
+- ConfigMaps.
+- Secrets.
+
+### Practical tasks
+
+- Explore GKE in the Google Cloud Console.
+- Review the cluster creation workflow.
+- Compare Autopilot and Standard modes.
+- Understand region and zone selection.
+- Review networking and node configuration.
+- Explore workload deployment options.
+
+### Kubernetes commands for GKE
+
+After connecting to an authorized cluster:
+
+```bash
+kubectl get nodes
+kubectl get pods -A
+kubectl get deployments -A
+kubectl get services -A
+kubectl get namespaces
+kubectl describe pod <pod-name>
+kubectl get events -A
+```
+
+### Interview question
+
+**What is the difference between GKE Autopilot and Standard?**
+
+Answer:
+
+"GKE Autopilot is designed to reduce infrastructure-management effort because Google manages more of the cluster and node operations. Standard mode provides more control over node pools and infrastructure configuration. I would select the mode based on the application's requirements and the level of infrastructure control needed."
+
+---
+
+## 6. Google Cloud Storage
+
+### Objective
+Understand object storage in GCP.
+
+Google Cloud Storage is used to store objects such as:
+- Images and documents.
+- Application logs.
+- Backups.
+- Static website content.
+- Data files.
+
+### AWS comparison
+
+AWS S3 = Google Cloud Storage.
+
+### Important concepts
+
+- Bucket: Container for storing objects.
+- Object: Actual stored file or data.
+- Storage Class: Determines storage characteristics and cost.
+- IAM: Controls access to buckets and objects.
+- Lifecycle Management: Automates object transitions or deletion based on configured rules.
+- Versioning: Helps preserve earlier object versions.
+
+### Practice task
+
+- Explore Cloud Storage in the GCP Console.
+- Understand bucket creation options.
+- Review location and storage class settings.
+- Explore IAM permissions.
+- Understand public access prevention.
+- Review lifecycle and versioning options.
+
+### GCP CLI examples
+
+Using the Google Cloud CLI (`gcloud`):
+
+```bash
+gcloud storage buckets list
+gcloud storage ls
+gcloud storage cp sample.txt gs://<bucket-name>/
+gcloud storage ls gs://<bucket-name>/
+```
+
+**Security note:** Do not make a bucket public for testing unless there is a clear, authorized requirement. Avoid uploading confidential or personal data to practice buckets.
+
+---
+
+## 7. Cloud SQL – Managed Relational Database
+
+### Objective
+Understand the managed relational database service in GCP.
+
+Cloud SQL provides managed relational databases, including:
+- MySQL.
+- PostgreSQL.
+- SQL Server.
+
+### AWS comparison
+
+AWS RDS = GCP Cloud SQL.
+
+### Important concepts
+
+- Database instance.
+- Database engine.
+- CPU and memory configuration.
+- Storage capacity.
+- Backups.
+- High availability.
+- Private IP connectivity.
+- Database users and access permissions.
+
+### Practice task
+
+- Explore Cloud SQL in the GCP Console.
+- Review supported database engines.
+- Understand instance configuration.
+- Explore backup and availability settings.
+- Understand private connectivity.
+- Compare Cloud SQL with AWS RDS.
+
+**Cost note:** Do not create a Cloud SQL instance only for exploration without checking pricing and billing. Managed database instances can generate ongoing charges even when they are not actively used.
+
+---
+
+## 8. Useful Google Cloud CLI Commands
+
+### Objective
+Understand basic GCP command-line operations.
+
+The Google Cloud CLI provides the `gcloud` command for managing GCP resources.
+
+```bash
+gcloud version
+gcloud auth list
+gcloud config list
+gcloud projects list
+gcloud config get-value project
+gcloud config set project <project-id>
+gcloud compute instances list
+gcloud container clusters list
+gcloud storage buckets list
+```
+
+### Important distinction
+
+- `gcloud`: Manages Google Cloud resources.
+- `kubectl`: Manages Kubernetes resources.
+- `terraform`: Provisions and manages infrastructure using code.
+
+---
+
+## 9. AWS-to-GCP Interview Preparation
+
+| Interview Topic | Key Point |
+|---|---|
+| AWS Account vs GCP Project | Logical boundary for cloud resources |
+| EC2 vs Compute Engine | Virtual machine services |
+| EKS vs GKE | Managed Kubernetes services |
+| S3 vs Cloud Storage | Object storage |
+| RDS vs Cloud SQL | Managed relational databases |
+| IAM | Access and permission management |
+| Organization Policy | Centralized governance restrictions |
+| Autopilot vs Standard | Different levels of GKE infrastructure management |
+
+### Practice interview questions
+
+1. What is Google Cloud Platform?
+2. Explain the GCP resource hierarchy.
+3. What is the difference between Organization, Folder, and Project?
+4. How is a GCP Project different from an AWS Account?
+5. What is the difference between IAM and Organization Policy?
+6. What is Compute Engine?
+7. How is Compute Engine different from AWS EC2?
+8. What is GKE?
+9. What is the difference between GKE and EKS?
+10. Explain GKE Autopilot and Standard modes.
+11. What is Cloud Run?
+12. What is Google Cloud Storage?
+13. How is Cloud Storage different from AWS S3?
+14. What is Cloud SQL?
+15. How is Cloud SQL different from AWS RDS?
+16. How do you connect to a Compute Engine VM using SSH?
+17. What are GCP Regions and Zones?
+18. Which GCP services would you use to deploy and monitor a Kubernetes application?
+
+---
+
+## 10. Hands-on Practice Checklist
+
+- [ ] Explore the GCP Console.
+- [ ] Understand Organization, Folder, and Project hierarchy.
+- [ ] Review IAM roles and Organization Policies.
+- [ ] Compare EC2 with Compute Engine.
+- [ ] Explore Compute Engine VM creation.
+- [ ] Understand SSH connectivity to a VM.
+- [ ] Compare EKS with GKE.
+- [ ] Understand GKE Autopilot and Standard modes.
+- [ ] Explore Cloud Storage and its bucket configuration.
+- [ ] Compare Cloud Storage with AWS S3.
+- [ ] Explore Cloud SQL and supported database engines.
+- [ ] Practice basic Google Cloud CLI commands.
+- [ ] Review GCP billing and budget controls.
+
+## 11. Important Notes
+
+- GCP Projects are central to resource organization, API enablement, billing, and access management.
+- IAM manages access permissions, whereas Organization Policies enforce governance restrictions.
+- Compute Engine is the equivalent of AWS EC2 at a high level.
+- GKE is Google's managed Kubernetes service, comparable to AWS EKS.
+- Autopilot reduces infrastructure-management responsibilities, while Standard provides greater control.
+- Cloud Storage provides object storage similar to AWS S3.
+- Cloud SQL is a managed relational database service comparable to AWS RDS.
+- Always check billing, permissions, and resource cleanup before performing cloud lab exercises.
+
+**Day 22 Outcome:** Learned the fundamentals of GCP, understood its resource hierarchy, explored compute and Kubernetes services, and compared GCP services with AWS. Built a foundation for transitioning AWS-based SRE and DevOps knowledge to Google Cloud Platform.

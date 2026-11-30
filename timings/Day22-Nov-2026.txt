@@ -1,0 +1,59 @@
+# Day 22 – Google Cloud Platform (GCP) Masterclass
+
+## What I did today:
+
+**Hour 1: GCP Fundamentals and Cloud Architecture**
+- Learned the basic architecture and service structure of Google Cloud Platform.
+- Understood the hierarchy: Organization → Folders → Projects → Resources.
+- Compared AWS Organizations, Organizational Units, and Accounts with GCP Organizations, Folders, and Projects.
+- Learned the purpose of GCP Projects in managing resources, billing, APIs, and access.
+- Understood the difference between IAM permissions and Organization Policies.
+
+**Hour 2: GCP Compute Services and AWS Comparison**
+- Compared Google Compute Engine with AWS EC2.
+- Understood how virtual machines are created and managed in GCP.
+- Compared Google Kubernetes Engine (GKE) with Amazon EKS.
+- Learned about Cloud Run and its serverless container execution model.
+- Compared GCP compute services with familiar AWS services to understand their use cases.
+
+**Hour 3: Hands-on GCP Console and Compute Engine**
+- Explored the Google Cloud Console.
+- Learned how to select a project and configure cloud resources.
+- Reviewed Compute Engine VM creation.
+- Understood machine types, regions, zones, boot disks, and networking options.
+- Practiced the concept of connecting to a VM using SSH.
+- Learned basic VM management and resource monitoring.
+
+**Hour 4: Google Kubernetes Engine (GKE)**
+- Learned the fundamentals of GKE and its role in managing Kubernetes workloads.
+- Compared GKE with AWS EKS.
+- Understood GKE Autopilot and Standard operating modes.
+- Learned the difference between managing infrastructure and focusing on application workloads.
+- Explored the major considerations involved in GKE cluster creation.
+- Reviewed Kubernetes workload deployment concepts.
+
+**Hour 5: GCP Storage and Database Services**
+- Compared Google Cloud Storage with AWS S3.
+- Learned the purpose of Cloud Storage buckets and objects.
+- Compared Cloud SQL with Amazon RDS.
+- Understood managed relational database services.
+- Reviewed storage and database use cases in cloud applications.
+- Learned how AWS experience can help in understanding equivalent GCP services.
+
+**Hour 6: AWS-to-GCP Comparison and Interview Preparation**
+- Revised the GCP resource hierarchy and access management.
+- Compared Compute Engine, GKE, Cloud Run, Cloud Storage, and Cloud SQL with AWS services.
+- Reviewed VM connectivity and GKE cluster deployment concepts.
+- Prepared practical interview scenarios involving cloud infrastructure and Kubernetes.
+- Documented important GCP terminology and service comparisons.
+
+## Tomorrow's Tasks:
+
+1. Create or explore a GCP project in a safe learning environment.
+2. Understand Organization, Folder, Project, and Resource hierarchy.
+3. Explore IAM roles and Organization Policies.
+4. Practice creating and connecting to a Compute Engine VM.
+5. Explore GKE Autopilot and Standard cluster architecture.
+6. Compare GCP Cloud Storage and Cloud SQL with AWS S3 and RDS.
+7. Prepare AWS-to-GCP service comparison interview questions.
+8. Review GCP billing, budgets, and resource cleanup before practical exercises.
