@@ -1,0 +1,46 @@
+# Day 23 – DevSecOps Masterclass
+
+## What I did today:
+
+**Hour 1: Introduction to DevSecOps and Shift-Left Security**
+- Learned the difference between DevOps and DevSecOps.
+- Understood why security must be integrated throughout the software development lifecycle.
+- Learned the concept of Shift-Left Security.
+- Understood why identifying vulnerabilities early reduces security risks and remediation costs.
+- Reviewed how developers, DevOps engineers, and security teams collaborate.
+
+**Hour 2: Static Application Security Testing (SAST)**
+- Learned how SAST analyzes source code without executing the application.
+- Understood how static analysis identifies coding vulnerabilities and security weaknesses.
+- Reviewed common issues such as SQL injection, hardcoded credentials, and insecure coding practices.
+- Explored how SAST tools can be integrated into CI/CD pipelines.
+- Understood how security findings are reviewed and fixed before deployment.
+
+**Hour 3: Software Composition Analysis (SCA)**
+- Learned how applications depend on third-party and open-source libraries.
+- Understood how SCA identifies vulnerable dependencies.
+- Reviewed the Log4j vulnerability as an example of risks associated with third-party components.
+- Learned about CVE, dependency versions, and vulnerability severity.
+- Understood how dependency scanning helps maintain software supply-chain security.
+
+**Hour 4: Infrastructure as Code Security and DAST**
+- Learned how IaC security scanning identifies misconfigurations in Terraform and other infrastructure files.
+- Explored tools such as Checkov, TFSec, Terrascan, and KICS.
+- Understood security risks involving public storage, unrestricted network access, and insecure configurations.
+- Learned the purpose of Dynamic Application Security Testing.
+- Explored OWASP ZAP for testing running applications.
+
+**Hour 5: Secret Management and Security Automation**
+- Learned why API keys, passwords, and tokens must not be stored in source code.
+- Explored HashiCorp Vault for centralized secret management.
+- Learned how Gitleaks detects exposed secrets in Git repositories.
+- Understood how secret scanning can be added to CI/CD pipelines.
+- Reviewed security automation and continuous validation practices.
+
+**Hour 6: DevSecOps Career Growth and Professional Development**
+- Revised the complete DevSecOps lifecycle.
+- Understood how security checks can be automated in CI/CD workflow- Learned the importance of reducing repetitive manual activities through automation.
+- Reviewed professional growth, ownership, collaboration, and performance-review preparation.
+- Identified areas for improving DevOps and SRE skills through practical implementation.
+
+

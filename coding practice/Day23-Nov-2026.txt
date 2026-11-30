@@ -1,0 +1,703 @@
+# Day 23 – DevSecOps Masterclass | Hands-on Practice
+
+## 1. Introduction to DevSecOps
+
+### Objective
+Understand how security becomes part of the complete DevOps lifecycle.
+
+**DevOps workflow:**
+
+```text
+Plan
+  |
+  v
+Code
+  |
+  v
+Build
+  |
+  v
+Test
+  |
+  v
+Deploy
+  |
+  v
+Monitor
+```
+
+**DevSecOps workflow:**
+
+```text
+Plan + Security
+      |
+      v
+Code + Secret Scanning
+      |
+      v
+Build + SAST + SCA
+      |
+      v
+Test + DAST
+      |
+      v
+Infrastructure Security
+      |
+      v
+Deploy + Security Validation
+      |
+      v
+Monitor + Incident Response
+```
+
+### What is Shift-Left Security?
+
+Shift-Left means identifying security vulnerabilities as early as possible in the development lifecycle rather than waiting until production.
+
+**Example:**
+
+If a developer commits code containing a hardcoded password, a secret-scanning tool can detect it before the code is merged or deployed.
+
+### Benefits
+
+- Early vulnerability detection.
+- Reduced security risks.
+- Faster remediation.
+- Improved software quality.
+- Automated security validation.
+- Better collaboration between development, operations, and security teams.
+
+---
+
+## 2. SAST – Static Application Security Testing
+
+### Objective
+Understand how source code is scanned for security vulnerabilities without executing the application.
+
+### What does SAST identify?
+
+- SQL injection risks.
+- Hardcoded passwords.
+- Insecure coding practices.
+- Unsafe input handling.
+- Potential cross-site scripting vulnerabilities.
+- Weak cryptographic practices.
+
+### Common SAST tools
+
+- SonarQube.
+- Semgrep.
+- Checkmarx.
+- Fortify.
+- Veracode.
+
+### Hands-on practice using Semgrep
+
+Install Semgrep in an isolated Python environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install semgrep
+```
+
+Verify:
+
+```bash
+semgrep --version
+```
+
+Create a sample Python file named `app.py`:
+
+```python
+import sqlite3
+
+def get_user(user_id):
+    connection = sqlite3.connect("app.db")
+
+    query = "SELECT * FROM users WHERE id = " + user_id
+
+    return connection.execute(query).fetchall()
+```
+
+This example intentionally demonstrates unsafe SQL query construction.
+
+Run a security scan:
+
+```bash
+semgrep scan --config auto app.py
+```
+
+Review the output and identify:
+- Potential SQL injection.
+- Unsafe query construction.
+- Recommended remediation.
+
+### Secure coding example
+
+Use parameterized queries:
+
+```python
+import sqlite3
+
+def get_user(user_id):
+    connection = sqlite3.connect("app.db")
+
+    query = "SELECT * FROM users WHERE id = ?"
+
+    return connection.execute(query, (user_id,)).fetchall()
+```
+
+### Important concepts
+
+- SAST scans source code.
+- It does not require the application to be running.
+- Findings should be reviewed to identify false positives.
+- Developers should fix security issues before deployment.
+
+---
+
+## 3. SCA – Software Composition Analysis
+
+### Objective
+Understand how third-party and open-source dependencies can introduce security vulnerabilities.
+
+Most applications use external libraries and packages.
+
+For example:
+- Python packages.
+- Java Maven dependencies.
+- Node.js npm packages.
+- Open-source frameworks.
+
+If a dependency contains a known vulnerability, the application may become vulnerable even if its own code is secure.
+
+### Important concepts
+
+**CVE – Common Vulnerabilities and Exposures**
+
+A standardized identifier assigned to publicly known security vulnerabilities.
+
+**CVSS – Common Vulnerability Scoring System**
+
+A scoring framework used to communicate vulnerability severity.
+
+**SCA – Software Composition Analysis**
+
+Identifies vulnerable dependencies and provides information about affected package versions.
+
+### Common SCA tools
+
+- Snyk.
+- OWASP Dependency-Check.
+- Trivy.
+- GitHub Dependabot.
+- Mend.
+
+### Hands-on practice using Trivy
+
+Install Trivy using the official installation instructions for your Linux distribution.
+
+Verify:
+
+```bash
+trivy --version
+```
+
+Scan a project directory:
+
+```bash
+trivy fs --scanners vuln .
+```
+
+Scan a container image:
+
+```bash
+trivy image nginx:latest
+```
+
+Review:
+- Vulnerability ID.
+- Package name.
+- Installed version.
+- Fixed version, if available.
+- Severity.
+
+### Log4j example
+
+The Log4Shell vulnerability demonstrated how a vulnerable third-party Java logging library could expose applications to serious security risks.
+
+**Learning point:** Always review dependency versions and security advisories, even when the vulnerable library is not written by your development team.
+
+---
+
+## 4. IaC Security Scanning
+
+### Objective
+Identify security misconfigurations in Infrastructure as Code before provisioning infrastructure.
+
+Infrastructure is often managed through Terraform, CloudFormation, or Kubernetes YAML files.
+
+Incorrect configuration can introduce security risks.
+
+### Common security issues
+
+- Publicly accessible storage buckets.
+- Unrestricted SSH access.
+- Overly permissive IAM policies.
+- Unencrypted storage.
+- Missing network restrictions.
+- Insecure Kubernetes configurations.
+
+### Common IaC scanning tools
+
+| Tool | Purpose |
+|---|---|
+| Checkov | Scans IaC for security misconfigurations |
+| Terrascan | Infrastructure configuration security scanning |
+| KICS | Finds security issues in IaC files |
+| TFSec | Terraform-focused static security analysis |
+
+### Hands-on practice using Checkov
+
+Install Checkov:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install checkov
+```
+
+Verify:
+
+```bash
+checkov --version
+```
+
+Create a sample Terraform file named `main.tf`:
+
+```hcl
+resource "aws_s3_bucket" "example" {
+  bucket = "devsecops-practice-example-2026"
+}
+```
+
+Run:
+
+```bash
+checkov -f main.tf
+```
+
+Review the security findings and understand:
+- Which security checks passed?
+- Which checks failed?
+- What configuration caused the issue?
+- What remediation is recommended?
+
+### Additional practice
+
+Scan an entire Terraform directory:
+
+```bash
+checkov -d .
+```
+
+**Important:** Use unique resource names and do not apply this Terraform configuration to AWS just to test Checkov. The purpose here is static security scanning, not resource creation.
+
+---
+
+## 5. DAST – Dynamic Application Security Testing
+
+### Objective
+Understand how security testing is performed against a running application.
+
+Unlike SAST, DAST tests the application while it is running.
+
+### What does DAST identify?
+
+- Cross-Site Scripting (XSS).
+- SQL injection indicators.
+- Insecure HTTP headers.
+- Authentication and session weaknesses.
+- Application configuration issues.
+- Exposed endpoints and other web vulnerabilities.
+
+### Common DAST tools
+
+- OWASP ZAP.
+- Burp Suite.
+- Invicti.
+- Acunetix.
+
+### Hands-on practice using OWASP ZAP
+
+1. Install OWASP ZAP using its official instructions.
+2. Start a local, intentionally vulnerable test application.
+3. Configure ZAP to access the local application.
+4. Explore the application using the browser.
+5. Run a passive scan.
+6. Review the alerts and risk levels.
+7. Understand recommended remediation.
+
+### Important concepts
+
+- Passive scanning observes application traffic without actively attacking the target.
+- Active scanning sends test requests to identify vulnerabilities.
+- DAST requires a running application.
+- Always obtain authorization before scanning any application.
+
+**Safety note:** Use only a local lab or an explicitly authorized test environment. Active scanning can generate unexpected traffic and affect application availability.
+
+---
+
+## 6. Secret Management – Vault and Gitleaks
+
+### Objective
+Understand how sensitive credentials are protected throughout the development and deployment lifecycle.
+
+### Examples of secrets
+
+- AWS access keys.
+- Database passwords.
+- API tokens.
+- SSH private keys.
+- Application credentials.
+- Cloud service account keys.
+
+### Why should secrets not be stored in Git?
+
+If secrets are committed to a public or shared repository:
+- Unauthorized users may access them.
+- Cloud resources may be compromised.
+- Data may be exposed.
+- Credentials may remain in Git history even after deletion.
+
+### Gitleaks – Secret Detection
+
+Gitleaks scans repositories for exposed credentials and sensitive information.
+
+Install Gitleaks using the official installation instructions.
+
+Verify:
+
+```bash
+gitleaks version
+```
+
+Scan the current working directory:
+
+```bash
+gitleaks dir .
+```
+
+Scan Git history:
+
+```bash
+gitleaks git .
+```
+
+Review:
+- Secret type.
+- File location.
+- Commit information.
+- Recommended remediation.
+
+**Important:** A real exposed credential must be revoked or rotated immediately. Removing it from the latest file does not remove it from Git history or make it safe again.
+
+### HashiCorp Vault
+
+Vault provides centralized secret storage and controlled access to sensitive information.
+
+### Key features
+
+- Secure secret storage.
+- Authentication and authorization.
+- Dynamic secrets.
+- Secret rotation.
+- Audit logging.
+- Access policies.
+
+### Basic Vault concepts
+
+| Concept | Description |
+|---|---|
+| Secret | Sensitive information such as a password or API token |
+| Secret Engine | Stores or generates secrets |
+| Policy | Defines permitted actions |
+| Authentication | Verifies the identity requesting access |
+| Dynamic Secret | Generated for a limited period |
+| Audit Log | Records Vault activity |
+
+### Example Vault CLI commands
+
+For a local Vault development lab only:
+
+```bash
+vault status
+vault secrets list
+vault kv put secret/devops username=dinesh password=lab-password
+vault kv get secret/devops
+```
+
+**Security note:** The local development server is not suitable for production. Never use real credentials in this exercise. Use an approved Vault deployment and authentication method for real environments.
+
+---
+
+## 7. Integrating Security into CI/CD
+
+### Objective
+Understand how security scanning can be automated during application build and deployment.
+
+### Example CI/CD workflow
+
+```text
+Developer Pushes Code
+        |
+        v
+   Source Checkout
+        |
+        v
+   Secret Scanning
+      Gitleaks
+        |
+        v
+   SAST Scanning
+      Semgrep
+        |
+        v
+   Dependency Scanning
+      Trivy / SCA
+        |
+        v
+   IaC Scanning
+      Checkov
+        |
+        v
+   Build Application
+        |
+        v
+   Deploy to Test
+        |
+        v
+   DAST Scanning
+      OWASP ZAP
+        |
+        v
+   Security Review
+        |
+        v
+   Approved Deployment
+```
+
+### Example GitHub Actions workflow
+
+Create `.github/workflows/security-scan.yml`:
+
+```yaml
+name: DevSecOps Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+
+      - name: Run Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: auto
+
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+```
+
+**Note:** This is a learning example. Pin actions to verified full commit SHAs in production, review action permissions, and validate the action versions and inputs before using them. Add Checkov and DAST as separate jobs after configuring their required tools and test environment.
+
+### Security gate concept
+
+A security gate determines whether a pipeline can continue based on security findings.
+
+Example:
+- Critical vulnerability found → pipeline fails.
+- High vulnerability found → pipeline may fail according to policy.
+- Low-risk finding → recorded for review.
+- False positive → reviewed and documented through an approved process.
+
+Security thresholds should be agreed upon by development and security teams rather than blindly blocking every finding.
+
+---
+
+## 8. DevSecOps Troubleshooting Scenarios
+
+### Scenario 1: Pipeline fails because of a critical dependency vulnerability
+
+**Investigation:**
+- Identify the affected dependency.
+- Review the CVE and severity.
+- Check whether a patched version is available.
+- Upgrade and test the dependency.
+- Re-run the security scan.
+
+### Scenario 2: Gitleaks detects an exposed API key
+
+**Investigation:**
+- Identify the affected file and commit.
+- Revoke or rotate the exposed credential immediately.
+- Review possible unauthorized access.
+- Remove the secret from source files and Git history using an approved process.
+- Store the replacement securely.
+
+### Scenario 3: Checkov reports a public storage bucket
+
+**Investigation:**
+- Review the Terraform resource and failing security check.
+- Confirm whether public access is required.
+- Apply the appropriate private-access configuration.
+- Re-run Checkov.
+- Validate the configuration through an approved review process.
+
+### Scenario 4: OWASP ZAP reports an application vulnerability
+
+**Investigation:**
+- Review the alert and affected endpoint.
+- Check the evidence and risk classification.
+- Reproduce the finding in the authorized test environment.
+- Share details with the application team.
+- Apply the fix and perform another scan.
+
+---
+
+## 9. DevSecOps and SRE – Practical Relevance
+
+As an SRE/DevOps engineer, security is also important in infrastructure operations.
+
+Practical areas to focus on:
+
+- Reviewing IAM permissions and least-privilege access.
+- Avoiding hardcoded credentials in scripts and repositories.
+- Reviewing Terraform changes before deployment.
+- Validating container image vulnerabilities.
+- Monitoring security-related alerts.
+- Supporting vulnerability remediation.
+- Following approved patching and change-management processes.
+- Documenting security incidents and remediation evidence.
+
+### Automation opportunities
+
+Examples of useful operational automation:
+
+1. Automatically scan Git repositories for exposed secrets.
+2. Run dependency scans during pull requests.
+3. Scan Terraform files before infrastructure deployment.
+4. Generate vulnerability reports.
+5. Notify the responsible team when critical findings appear.
+6. Track remediation status through tickets.
+
+---
+
+## 10. Professional Growth and Performance Review
+
+### Objective
+Understand how technical ownership and automation contribute to professional development.
+
+Important areas:
+
+- Technical knowledge and continuous learning.
+- Ownership of assigned production activities.
+- Incident response and troubleshooting.
+- Automation of repetitive operational tasks.
+- Collaboration with development and security teams.
+- Documentation and knowledge sharing.
+- Meeting agreed service-level objectives.
+- Communicating achievements with measurable outcomes.
+
+### Practical activity
+
+Prepare a short list of your work achievements:
+
+| Area | Example |
+|---|---|
+| Production Support | Supported P1/P2 incident investigation |
+| Infrastructure | Participated in EC2 AMI rehydration |
+| Automation | Identified repetitive tasks suitable for scripting |
+| Monitoring | Used dashboards to validate application health |
+| Documentation | Updated runbooks and troubleshooting steps |
+| Collaboration | Coordinated with application and infrastructure teams |
+
+Use only activities you have actually performed when preparing performance-review discussions or interview examples.
+
+---
+
+## 11. Hands-on Practice Checklist
+
+- [ ] Understand DevOps vs DevSecOps.
+- [ ] Explain Shift-Left Security.
+- [ ] Install and run a Semgrep scan.
+- [ ] Identify an insecure coding example.
+- [ ] Run a Trivy dependency or filesystem scan.
+- [ ] Understand CVE and CVSS.
+- [ ] Scan Terraform files using Checkov.
+- [ ] Understand the purpose of Terrascan and KICS.
+- [ ] Explore OWASP ZAP using a local test application.
+- [ ] Scan a practice repository using Gitleaks.
+- [ ] Understand HashiCorp Vault concepts.
+- [ ] Review a CI/CD security workflow.
+- [ ] Understand security gates and vulnerability remediation.
+- [ ] Identify automation opportunities in SRE operations.
+
+## 12. Interview Questions
+
+1. What is DevSecOps?
+2. What is Shift-Left Security?
+3. What is the difference between DevOps and DevSecOps?
+4. What is SAST?
+5. What is SCA?
+6. What is DAST?
+7. What is the difference between SAST and DAST?
+8. What is CVE and CVSS?
+9. What is the Log4j vulnerability?
+10. How does Checkov help secure Terraform configurations?
+11. What is the difference between Checkov and Gitleaks?
+12. What is OWASP ZAP?
+13. Why should secrets not be stored in GitHub?
+14. What is HashiCorp Vault?
+15. How do you integrate security scanning into a CI/CD pipeline?
+16. What is a security gate?
+17. What would you do if a pipeline detected a critical vulnerability?
+18. How would you handle an exposed production API key?
+19. How can DevSecOps practices improve production reliability?
+20. What operational tasks can be automated in an SRE environment?
+
+## 13. Important Notes
+
+- DevSecOps integrates security throughout the DevOps lifecycle.
+- Shift-Left Security identifies vulnerabilities early.
+- SAST scans source code without executing the application.
+- SCA identifies vulnerable third-party dependencies.
+- IaC scanning detects infrastructure configuration risks.
+- DAST tests running applications.
+- Gitleaks identifies exposed secrets in repositories.
+- HashiCorp Vault provides centralized secret management.
+- CI/CD pipelines help automate security validation.
+- Security findings must be reviewed, prioritized, remediated, and verified.
+
+**Day 23 Outcome:** Understood DevSecOps fundamentals and the purpose of SAST, SCA, DAST, IaC scanning, and secret management. Learned how security tools can be integrated into CI/CD pipelines and how automated security checks help improve application and infrastructure security.
