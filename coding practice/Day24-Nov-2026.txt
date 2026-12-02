@@ -1,0 +1,525 @@
+# Day 24 – DevSecOps & AIOps | Hands-on Practice
+
+## 1. DevSecOps Tools and Their Responsibilities
+
+### Objective
+Understand the purpose of commonly used security tools and where they fit in the software delivery lifecycle.
+
+| Tool | Purpose | Security Area |
+|---|---|---|
+| SonarQube | Identifies code quality and security issues | SAST |
+| Trivy | Scans images, dependencies, filesystems, and IaC | Vulnerability and configuration scanning |
+| Snyk | Identifies vulnerable dependencies and containers | SCA and container security |
+| Gitleaks | Detects exposed secrets in Git repositories | Secret scanning |
+| Checkov | Scans IaC configurations | IaC security |
+| OWASP ZAP | Tests running web applications | DAST |
+
+### Important concepts
+
+**SAST:** Scans source code without executing the application.
+
+**SCA:** Identifies vulnerabilities in open-source and third-party dependencies.
+
+**Container Security:** Identifies vulnerabilities and insecure configurations in container images and runtime environments.
+
+**Secret Scanning:** Detects passwords, API keys, tokens, and other sensitive information exposed in repositories.
+
+**Security Gate:** Controls whether a pipeline can continue based on defined security policies.
+
+### Practice task
+
+For a sample application, identify:
+- Which tool should scan the source code?
+- Which tool should scan third-party dependencies?
+- Which tool should scan Docker images?
+- Which tool should detect exposed credentials?
+- Which tool should scan Terraform files?
+
+---
+
+## 2. Docker Container Security
+
+### Objective
+Understand how to build and run containers with better security practices.
+
+### Docker security best practices
+
+1. Use trusted and minimal base images.
+2. Avoid unnecessary packages.
+3. Do not run containers as root unless required.
+4. Scan images for vulnerabilities.
+5. Avoid hardcoding passwords or API keys.
+6. Use specific image versions instead of relying on `latest`.
+7. Keep container images updated.
+8. Use read-only filesystems where practical.
+9. Apply resource limits.
+10. Use trusted image registries and controlled access.
+
+### Example secure Dockerfile
+
+Create a file named `Dockerfile`:
+
+```dockerfile
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY --chown=10001:10001 . .
+
+USER 10001:10001
+
+EXPOSE 8080
+
+CMD ["python", "app.py"]
+```
+
+This example assumes that `app.py` and `requirements.txt` exist and that the application supports running as a non-root user.
+
+### Build the image
+
+```bash
+docker build -t devsecops-demo:1.0 .
+```
+
+### Verify the image
+
+```bash
+docker images
+docker inspect devsecops-demo:1.0
+```
+
+### Run the container
+
+```bash
+docker run --rm -p 8080:8080 devsecops-demo:1.0
+```
+
+### Verify the running container
+
+```bash
+docker ps
+docker logs <container-id>
+docker inspect <container-id>
+```
+
+### Important interview points
+
+- A minimal image reduces the attack surface.
+- A non-root user reduces the impact of container compromise.
+- Image scanning identifies known vulnerabilities.
+- Secrets should be injected securely at runtime.
+- Containers should follow least-privilege principles.
+
+**Important:** A non-root container is not automatically secure. Also consider image provenance, runtime permissions, network access, capabilities, patching, and secret handling.
+
+---
+
+## 3. Container Image Vulnerability Scanning with Trivy
+
+### Objective
+Identify known vulnerabilities in Docker images.
+
+Install Trivy using its official installation instructions.
+
+Verify:
+
+```bash
+trivy --version
+```
+
+Scan the practice image:
+
+```bash
+trivy image devsecops-demo:1.0
+```
+
+Scan only high and critical vulnerabilities:
+
+```bash
+trivy image --severity HIGH,CRITICAL devsecops-demo:1.0
+```
+
+Generate a JSON report:
+
+```bash
+trivy image --format json \
+  --output trivy-report.json \
+  devsecops-demo:1.0
+```
+
+### Review the report
+
+Check:
+- Vulnerability ID.
+- Package name.
+- Installed version.
+- Fixed version.
+- Severity.
+- Recommended remediation.
+
+### Troubleshooting scenario
+
+**Question:** Your container image has a critical vulnerability. What will you do?
+
+**Answer:**
+
+"I would first identify the affected package and vulnerability details from the scan report. I would check whether a patched version is available, update the base image or dependency, rebuild the container, and scan it again. I would ensure the approved security threshold is met before promoting the image."
+
+---
+
+## 4. CI/CD Pipeline Security Integration
+
+### Objective
+Understand how security scanning becomes part of automated build and deployment pipelines.
+
+### Example pipeline flow
+
+```text
+Developer Pushes Code
+        |
+        v
+  Source Checkout
+        |
+        v
+  Secret Scanning
+     Gitleaks
+        |
+        v
+  Source Code Scan
+     SonarQube
+        |
+        v
+ Dependency Scan
+      Snyk
+        |
+        v
+ Docker Image Build
+        |
+        v
+ Container Scan
+       Trivy
+        |
+        v
+  Security Gate
+        |
+        v
+   Image Registry
+        |
+        v
+ Kubernetes Deployment
+```
+
+### Example Jenkins pipeline structure
+
+The following is a conceptual Jenkinsfile. It assumes that Jenkins agents have the required tools, credentials, plugins, and project configuration.
+
+```groovy
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Secret Scanning') {
+            steps {
+                sh 'gitleaks dir .'
+            }
+        }
+
+        stage('Source Code Scan') {
+            steps {
+                echo 'Run configured SonarQube analysis'
+            }
+        }
+
+        stage('Dependency Scan') {
+            steps {
+                sh 'trivy fs --scanners vuln .'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t devsecops-demo:1.0 .'
+            }
+        }
+
+        stage('Container Scan') {
+            steps {
+                sh 'trivy image --severity HIGH,CRITICAL --exit-code 1 devsecops-demo:1.0'
+            }
+        }
+    }
+}
+```
+
+### Important concepts
+
+- Checkout retrieves source code.
+- Secret scanning identifies exposed credentials.
+- SAST identifies source-code vulnerabilities.
+- Dependency scanning identifies vulnerable libraries.
+- Container scanning checks the built image.
+- Security gates enforce agreed policies.
+- Only approved artifacts should be promoted.
+
+**Note:** The example's `echo` step is only a placeholder, not an actual SonarQube scan. The dependency stage uses Trivy filesystem scanning as a learning example. Configure each scanner with the appropriate project and policy settings before using this workflow.
+
+---
+
+## 5. Introduction to AIOps
+
+### Objective
+Understand how Artificial Intelligence can support IT operations and SRE activities.
+
+AIOps means Artificial Intelligence for IT Operations.
+
+It combines operational data, machine learning, analytics, and automation to improve IT service management.
+
+### Common AIOps use cases
+
+- Log analysis.
+- Anomaly detection.
+- Alert correlation.
+- Incident prioritization.
+- Root-cause investigation assistance.
+- Capacity forecasting.
+- Operational knowledge retrieval.
+- Automated incident summaries.
+
+### Example SRE scenario
+
+An application starts returning HTTP 500 errors.
+
+Traditional investigation:
+
+1. Check monitoring dashboards.
+2. Review application logs.
+3. Check infrastructure metrics.
+4. Identify the affected service.
+5. Investigate recent changes.
+6. Perform root-cause analysis.
+
+AIOps-assisted investigation:
+
+1. Collect logs and metrics.
+2. Identify unusual error patterns.
+3. Correlate related alerts.
+4. Retrieve relevant runbooks.
+5. Generate a suggested investigation summary.
+6. Ask the SRE engineer to verify the evidence and decide the next action.
+
+**Important:** AI can assist with investigation, but production remediation must follow authorization, validation, and change-management controls.
+
+---
+
+## 6. LLM – Large Language Model
+
+### Objective
+Understand how LLMs help analyze and generate natural-language responses.
+
+An LLM is an AI model trained on large amounts of data to understand and generate language.
+
+### Common operational use cases
+
+- Summarizing application logs.
+- Explaining error messages.
+- Generating troubleshooting steps.
+- Drafting incident reports.
+- Creating runbook documentation.
+- Explaining infrastructure configuration.
+- Assisting with scripting and automation.
+
+### Example prompt for log analysis
+
+```text
+You are assisting an SRE engineer.
+
+Analyze the following application logs.
+
+Identify:
+1. The main error.
+2. Possible causes.
+3. Relevant timestamps.
+4. Affected application components.
+5. Recommended investigation steps.
+
+Do not assume a root cause without evidence.
+
+Logs:
+[Paste sanitized sample logs here]
+```
+
+### Important precautions
+
+- Remove passwords, tokens, and personal information before sharing logs.
+- Follow organizational AI and data-handling policies.
+- Verify generated commands before execution.
+- Do not give an AI assistant unrestricted production access.
+
+---
+
+## 7. RAG – Retrieval-Augmented Generation
+
+### Objective
+Understand how an LLM can retrieve information from an organization's approved knowledge sources.
+
+RAG combines information retrieval with an LLM.
+
+Instead of relying only on the model's training knowledge, the system retrieves relevant information from external documents and uses it to generate a grounded response.
+
+### RAG workflow
+
+```text
+Runbooks / SOPs / RCA Documents
+             |
+             v
+       Document Processing
+             |
+             v
+       Text Chunking
+             |
+             v
+       Embeddings
+             |
+             v
+        Vector Store
+             |
+             v
+       User Question
+             |
+             v
+       Relevant Retrieval
+             |
+             v
+            LLM
+             |
+             v
+     Context-Based Answer
+```
+
+### Example SRE use case
+
+An engineer asks:
+
+"How do I troubleshoot CrashLoopBackOff in Kubernetes?"
+
+The RAG system:
+1. Searches approved Kubernetes runbooks.
+2. Retrieves relevant troubleshooting steps.
+3. Sends the retrieved information to the LLM.
+4. Generates a response based on those documents.
+5. Includes source references when supported.
+
+### Difference between LLM and RAG
+
+| LLM | RAG |
+|---|---|
+| Generates responses using model knowledge and provided context | Retrieves relevant external information before generation |
+| May not know internal runbooks | Can use approved internal runbooks |
+| Can generate unsupported information | Retrieved context can improve grounding |
+| Does not inherently require a vector database | Often uses a retrieval index or vector store |
+
+**Important:** RAG does not guarantee accuracy. Documents must be current, access-controlled, and relevant. Responses should be verified.
+
+---
+
+## 8. AI Agents in SRE Operations
+
+### Objective
+Understand how AI agents can support multi-step operational workflows.
+
+An AI agent can use an LLM along with tools and defined instructions to perform tasks across multiple steps.
+
+### Example incident investigation workflow
+
+```text
+Monitoring Alert
+       |
+       v
+   AI Agent
+       |
+       v
+ Collect Approved Data
+       |
+       +----------------+
+       |                |
+       v                v
+ Application Logs   Metrics
+       |                |
+       +-------+--------+
+               |
+               v
+      Correlate Evidence
+               |
+               v
+      Retrieve Runbook
+               |
+               v
+       Generate Summary
+               |
+               v
+      SRE Engineer Review
+               |
+               v
+     Approved Next Action
+```
+
+### Possible agent tasks
+
+- Retrieve recent application logs.
+- Summarize alert details.
+- Search incident documentation.
+- Identify related monitoring signals.
+- Suggest troubleshooting steps.
+- Draft an incident ticket.
+- Generate an RCA template.
+
+### Important security controls
+
+- Read-only access by default.
+- Least-privilege permissions.
+- Human approval before production changes.
+- Audit logs for agent activity.
+- Validation of tool outputs.
+- Protection of sensitive operational information.
+
+---
+
+## 9. Terraform with AI-Assisted Coding
+
+### Objective
+Understand how AI can assist with Infrastructure as Code development.
+
+AI can help:
+- Generate initial Terraform templates.
+- Explain Terraform resources.
+- Identify possible configuration issues.
+- Suggest variable and module structures.
+- Explain Terraform plan output.
+- Assist with documentation.
+
+### Example Terraform configuration
+
+```hcl
+resource "aws_s3_bucket" "practice" {
+  bucket = "devsecops-aiops-practice-example"
+}
+```
+
+Ask an AI assistant to review the configuration for:
+- Naming and configuration issues.
+- Public access risks.
+- Encryption requirements.
+- Versioning requirements.
+- Lifecycle policy requirements.
+
+### Validate the Terraform configuration
